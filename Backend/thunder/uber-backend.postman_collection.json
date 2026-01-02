@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "Uber Backend - Thunder Tests",
+    "_postman_id": "uber-backend-tests",
+    "description": "Collection to test register and login endpoints for the Uber-like backend (works with Thunder Client / Postman).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET / (health)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "var res = pm.response.json();",
+              "pm.test('API returns OK status', function () { pm.expect(res.status).to.eql('OK'); });"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "POST /api/auth/register - Passenger",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Passenger\",\n  \"email\": \"{{passengerEmail}}\",\n  \"password\": \"{{password}}\",\n  \"phone\": \"1234567890\",\n  \"role\": \"passenger\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "var res = pm.response.json();",
+              "pm.test('Success true', function () { pm.expect(res.success).to.be.true; });",
+              "pm.test('Returned user email matches', function () { pm.expect(res.data.user.email).to.eql(pm.environment.get('passengerEmail')); });",
+              "pm.environment.set('passengerId', res.data.user._id);"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "POST /api/auth/register - Driver",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Driver\",\n  \"email\": \"{{driverEmail}}\",\n  \"password\": \"{{password}}\",\n  \"phone\": \"0987654321\",\n  \"role\": \"driver\",\n  \"licenseNumber\": \"DRV-12345\",\n  \"vehicleInfo\": {\n    \"make\": \"Toyota\",\n    \"model\": \"Corolla\",\n    \"year\": 2020,\n    \"licensePlate\": \"XYZ-987\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "var res = pm.response.json();",
+              "pm.test('Success true', function () { pm.expect(res.success).to.be.true; });",
+              "pm.test('Returned user email matches', function () { pm.expect(res.data.user.email).to.eql(pm.environment.get('driverEmail')); });",
+              "pm.environment.set('driverId', res.data.user._id);"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "POST /api/auth/login - Passenger",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{passengerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "var res = pm.response.json();",
+              "pm.test('Success true', function () { pm.expect(res.success).to.be.true; });",
+              "pm.test('Returned user email matches', function () { pm.expect(res.data.user.email).to.eql(pm.environment.get('passengerEmail')); });"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "POST /api/auth/login - Wrong Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{passengerEmail}}\",\n  \"password\": \"wrongpassword\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 401', function () { pm.response.to.have.status(401); });",
+              "var res = pm.response.json();",
+              "pm.test('Success is false', function () { pm.expect(res.success).to.be.false; });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
